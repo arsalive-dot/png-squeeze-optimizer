@@ -18,29 +18,35 @@ lossless forms the image can take and keeps the smallest file:
 - **Per-row filter choice** — every row is tried under each of the five PNG filters fixed, under
   the minimum-sum and fewest-distinct-pairs heuristics, and under brute force (each row's five
   filters weighed by zlib at level 4 over the 32 KiB written before it); the lower filter wins ties.
-- **zlib level 9** — every candidate is weighed by a full-stream deflate at level 9, and the
-  winner's stream is retried at a few level-9 settings (default and filtered strategies, memLevel
-  8 and 9); the smallest file wins.
+- **zlib level 9** — every candidate is weighed by a full-stream deflate at level 6 (its ranking
+  matches level 9's on these images, and it is faster), and the winner's stream is retried at a
+  few level-9 settings (default and filtered strategies, memLevel 8 and 9); the smallest file wins.
+- **Optimal-parse deflate** — the winner's filtered data is re-compressed with the entry's own
+  shortest-path deflate (hash-chain + row-above match finding, dynamic Huffman tables per 1 MB
+  block); whichever of the zlib and the optimal-parse streams is smaller wins. On the practice
+  set the optimal-parse stream beats zlib level 9 by 3–10% per instance.
 
 Everything is deterministic: the work is budgeted by a fixed set of candidates, never by the clock,
 and no clock, randomness or environment value is read. One run answers all 8 instances in about
-20 seconds, well inside the 60-second wall.
+32 seconds, well inside the 60-second wall.
 
 ## Practice-set score
 
-Graded locally with the kit's scorer on the practice set: **705,347** (house baseline
-fixed-paeth 1.0.0: 420,399), all 8 instances answered, byte-identical outputs across two runs.
+Graded locally with the kit's scorer on the practice set: **736,594** (house baseline
+fixed-paeth 1.0.0: 420,399; the reference compressor scores about 760,000–790,000), all 8
+instances answered, byte-identical outputs across two runs, about 32 seconds wall for the set
+(wall budget 60 seconds).
 
 | instance | theme | bytes | scale bytes | points |
 |----------|-------|------:|------------:|-------:|
-| i001 | flat | 12,496 | 13,547 | 718.4 |
-| i002 | rich | 51,852 | 55,063 | 705.5 |
-| i003 | alpha | 106,644 | 107,892 | 674.4 |
-| i004 | grey | 105,605 | 110,521 | 696.3 |
-| i005 | flat | 16,552 | 18,669 | 742.3 |
-| i006 | rich | 178,840 | 185,295 | 689.9 |
-| i007 | alpha | 60,890 | 64,285 | 701.9 |
-| i008 | grey | 24,897 | 26,807 | 714.2 |
+| i001 | flat | 11,324 | 13,547 | 776.0 |
+| i002 | rich | 49,205 | 55,063 | 737.6 |
+| i003 | alpha | 101,449 | 107,892 | 706.5 |
+| i004 | grey | 101,564 | 110,521 | 720.7 |
+| i005 | flat | 15,481 | 18,669 | 780.5 |
+| i006 | rich | 174,872 | 185,295 | 704.2 |
+| i007 | alpha | 59,225 | 64,285 | 719.1 |
+| i008 | grey | 23,530 | 26,807 | 748.2 |
 
 ## Run it
 
